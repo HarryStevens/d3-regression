@@ -56,6 +56,35 @@ it("linear(data) preserves the fit across changes in x units", () => {
   }
 });
 
+it("linear(data) retains small predictions near x = 0", () => {
+  const tiny = 1e-20;
+  for (const data of [[[0, 0], [1, 1]], [[1, 1], [0, 0]]]) {
+    const r = d3.regressionLinear().domain([-tiny, tiny])(data);
+    assert.strictEqual(r.predict(tiny), tiny);
+    assert.strictEqual(r[0][1], -tiny);
+    assert.strictEqual(r[1][1], tiny);
+  }
+});
+
+it("linear(data) preserves the slope at a large representable y offset", () => {
+  const offset = 2 ** 52,
+        data = [0, 1, 2, 3, 4].map(x => [x, offset + x]);
+  for (const order of [data, data.slice().reverse()]) {
+    const r = d3.regressionLinear()(order);
+    assert.ok(Math.abs(r.a - 1) < 1e-12);
+    assert.strictEqual(r.b, offset);
+    assert.strictEqual(r.predict(20), offset + 20);
+    assert.strictEqual(r.rSquared, 1);
+  }
+});
+
+it("linear(data) keeps the constant-x mean finite across a wide y range", () => {
+  const r = d3.regressionLinear()([[1, 1e308], [1, 0], [1, -1e308]]);
+  assert.strictEqual(r.a, 0);
+  assert.strictEqual(r.b, 0);
+  assert.strictEqual(r.predict(1), 0);
+});
+
 it("linear(data) preserves a constant-x fit", () => {
   const r = d3.regressionLinear()([[7, 1], [7, 3], [7, 5]]);
   assert.strictEqual(r.a, 0);
