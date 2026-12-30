@@ -1,6 +1,7 @@
 name: Test and publish to npm
 
 on:
+  pull_request:
   push:
     branches: [main]
   workflow_dispatch:
@@ -23,7 +24,8 @@ jobs:
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: 24
-      - run: npm ci
+      - run: npm audit --include=dev --audit-level=low
+      - run: npm ci --no-audit
       - run: npm run prepublishOnly
       - run: npm pack --ignore-scripts
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
